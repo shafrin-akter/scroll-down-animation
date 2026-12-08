@@ -1,0 +1,957 @@
+{%- liquid
+  assign sid = 'psc-' | append: section.id
+-%}
+
+<div
+  id="{{ sid }}"
+  class="psc-outer"
+  {{ section.shopify_attributes }}
+>
+  <style data-shopify="">
+    /* Sticky ke bhangte pare emon parent overflow fix */
+    html,
+    body,
+    #MainContent,
+    .shopify-section {
+      overflow-x: clip !important;
+    }
+
+    #{{ sid }}.psc-outer {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      background-color: {{ section.settings.bg_color }};
+      color: {{ section.settings.text_color }};
+      position: relative;
+    }
+
+    #{{ sid }} .psc-track-height {
+      position: relative;
+      width: 100%;
+      height: {{ section.settings.scroll_height }}vh;
+      min-height: 1800px;
+      box-sizing: border-box;
+    }
+
+    #{{ sid }} .psc-sticky-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      min-height: 620px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    #{{ sid }} .psc-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(760px, 90vw);
+      height: min(760px, 90vw);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        {{ section.settings.glow_color }} 0%,
+        rgba(212, 161, 107, 0.14) 38%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+      transform: translate(-50%, -50%) scale(1);
+      will-change: transform, opacity;
+    }
+
+    #{{ sid }} .psc-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin: 0;
+      width: clamp(190px, 21vw, 310px);
+      background-color: {{ section.settings.card_bg }};
+      border-radius: {{ section.settings.card_radius }}px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(24, 24, 24, 0.12);
+      z-index: 3;
+      will-change: transform;
+    }
+
+    #{{ sid }} .psc-card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background-color: #ece6de;
+    }
+
+    #{{ sid }} .psc-card-media img,
+    #{{ sid }} .psc-card-media svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #{{ sid }} .psc-head {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      max-width: 760px;
+      width: 100%;
+      padding: 24px 20px;
+      box-sizing: border-box;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    #{{ sid }} .psc-veil {
+      position: absolute;
+      inset: -16px;
+      border-radius: 28px;
+      background: radial-gradient(
+        circle,
+        {{ section.settings.veil_color }} 0%,
+        rgba(255, 255, 255, 0) 75%
+      );
+      z-index: -1;
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    #{{ sid }} .psc-subheading {
+      margin: 0 0 10px;
+      font-size: {{ section.settings.subheading_size }}px;
+      line-height: 1.3;
+      font-weight: 400;
+      color: {{ section.settings.subheading_color }};
+    }
+
+    #{{ sid }} .psc-heading {
+      margin: 0;
+      font-size: {{ section.settings.heading_size_desktop }}px;
+      line-height: 1.12;
+      font-weight: 400;
+      color: {{ section.settings.heading_color }};
+    }
+
+    #{{ sid }} .psc-heading p {
+      margin: 0;
+    }
+
+    #{{ sid }} .psc-highlight {
+      position: relative;
+      display: inline-block;
+      font-style: normal;
+      color: {{ section.settings.heading_color }};
+    }
+
+    #{{ sid }} .psc-squiggle {
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: -8px;
+      width: calc(100% + 8px);
+      height: 14px;
+      color: {{ section.settings.highlight_color }};
+      pointer-events: none;
+    }
+
+    #{{ sid }} .psc-desc-wrap {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    #{{ sid }} .psc-lead {
+      max-width: 540px;
+      margin: 0 auto;
+      font-size: {{ section.settings.lead_size }}px;
+      line-height: 1.6;
+      color: {{ section.settings.text_color }};
+      opacity: 0;
+      transform: translateY(14px);
+      will-change: transform, opacity;
+    }
+
+    #{{ sid }} .psc-lead p {
+      margin: 0;
+    }
+
+    #{{ sid }} .psc-cta {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 240px;
+      padding: 15px 32px;
+      border-radius: {{ section.settings.button_radius }}px;
+      background-color: {{ section.settings.button_bg }};
+      color: {{ section.settings.button_text_color }};
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: background-color 0.2s ease;
+      will-change: transform, opacity;
+    }
+
+    #{{ sid }} .psc-cta:hover {
+      background-color: {{ section.settings.button_hover_bg }};
+    }
+
+    #{{ sid }} .psc-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 0;
+      width: 100%;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: {{ section.settings.heading_color }};
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    #{{ sid }} .psc-hint-arrow {
+      display: inline-flex;
+      animation: pscBounce 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pscBounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(5px);
+      }
+    }
+
+    @media (max-width: 767px) {
+      #{{ sid }} .psc-track-height {
+        height: {{ section.settings.scroll_height_mobile }}vh;
+        min-height: 1400px;
+      }
+
+      #{{ sid }} .psc-card {
+        width: clamp(128px, 34vw, 175px);
+      }
+
+      #{{ sid }} .psc-heading {
+        font-size: {{ section.settings.heading_size_mobile }}px;
+      }
+
+      #{{ sid }} .psc-lead {
+        font-size: 15px;
+        padding: 0 8px;
+      }
+
+      #{{ sid }} .psc-cta {
+        min-width: 190px;
+        padding: 13px 24px;
+      }
+    }
+  </style>
+
+  <div class="psc-track-height" data-psc-track>
+    <div class="psc-sticky-stage" data-psc-stage>
+      <div class="psc-glow" data-psc-glow></div>
+
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign idx = forloop.index
+          case idx
+            when 1
+              assign def_fx = '-0.40'
+              assign def_fy = '-0.28'
+              assign def_fr = '-3'
+              assign def_fs = '0.95'
+              assign def_sx = '-0.22'
+              assign def_sy = '0.06'
+              assign def_sr = '-4'
+              assign def_ss = '0.58'
+            when 2
+              assign def_fx = '-0.40'
+              assign def_fy = '0.30'
+              assign def_fr = '3'
+              assign def_fs = '0.95'
+              assign def_sx = '-0.11'
+              assign def_sy = '0.06'
+              assign def_sr = '4'
+              assign def_ss = '0.58'
+            when 3
+              assign def_fx = '0.00'
+              assign def_fy = '-0.52'
+              assign def_fr = '0'
+              assign def_fs = '0.97'
+              assign def_sx = '0.00'
+              assign def_sy = '0.06'
+              assign def_sr = '0'
+              assign def_ss = '0.58'
+            when 4
+              assign def_fx = '0.40'
+              assign def_fy = '-0.28'
+              assign def_fr = '3'
+              assign def_fs = '0.95'
+              assign def_sx = '0.11'
+              assign def_sy = '0.06'
+              assign def_sr = '4'
+              assign def_ss = '0.58'
+            else
+              assign def_fx = '0.40'
+              assign def_fy = '0.30'
+              assign def_fr = '-3'
+              assign def_fs = '0.95'
+              assign def_sx = '0.22'
+              assign def_sy = '0.06'
+              assign def_sr = '-4'
+              assign def_ss = '0.58'
+          endcase
+        -%}
+        <figure
+          class="psc-card psc-card--{{ idx }}"
+          data-psc-item
+          data-position-index="{{ idx }}"
+          data-fx="{{ block.settings.fx | default: def_fx }}"
+          data-fy="{{ block.settings.fy | default: def_fy }}"
+          data-fr="{{ block.settings.fr | default: def_fr }}"
+          data-fs="{{ block.settings.fs | default: def_fs }}"
+          data-sx="{{ block.settings.sx | default: def_sx }}"
+          data-sy="{{ block.settings.sy | default: def_sy }}"
+          data-sr="{{ block.settings.sr | default: def_sr }}"
+          data-ss="{{ block.settings.ss | default: def_ss }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="psc-card-media">
+            {%- if block.settings.image != blank -%}
+              <img
+                src="{{ block.settings.image | image_url: width: 1100 }}"
+                srcset="
+                  {{ block.settings.image | image_url: width: 1100 }} 1100w,
+                  {{ block.settings.image | image_url: width: 720 }} 720w,
+                  {{ block.settings.image | image_url: width: 480 }} 480w
+                "
+                sizes="(max-width: 767px) 180px, 310px"
+                alt="{{ block.settings.image.alt | default: section.settings.heading_line_1 | escape }}"
+                width="{{ block.settings.image.width | default: 900 }}"
+                height="{{ block.settings.image.height | default: 1200 }}"
+                loading="lazy"
+              >
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </div>
+        </figure>
+      {%- endfor -%}
+
+      <div class="psc-head" data-psc-head>
+        <span class="psc-veil" data-psc-veil></span>
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="psc-subheading">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+
+        <h2 class="psc-heading">
+          <span>{{ section.settings.heading_line_1 | escape }}</span>
+          {%- if section.settings.heading_line_2_prefix != blank or section.settings.heading_highlight != blank or section.settings.heading_line_2_suffix != blank -%}
+            <p>
+              {{- section.settings.heading_line_2_prefix | escape -}}
+              {%- if section.settings.heading_highlight != blank -%}
+                <em class="psc-highlight">
+                  {{- section.settings.heading_highlight | escape -}}
+                  {%- if section.settings.show_squiggle -%}
+                    <svg class="psc-squiggle" viewBox="0 0 186 16" fill="none" aria-hidden="true">
+                      <path d="M3 10.5C48 4.2 134 2.8 183 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                      <path d="M24 13.5C72 9.2 138 8.2 172 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+                    </svg>
+                  {%- endif -%}
+                </em>
+              {%- endif -%}
+              {{- section.settings.heading_line_2_suffix | escape -}}
+            </p>
+          {%- endif -%}
+        </h2>
+
+        <div class="psc-desc-wrap" data-psc-desc>
+          {%- if section.settings.description != blank -%}
+            <div class="psc-lead" data-psc-lead>
+              {{ section.settings.description }}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.button_label != blank -%}
+            <a
+              href="{{ section.settings.button_link | default: '/pages/our-story' }}"
+              class="psc-cta"
+              data-psc-cta
+            >
+              {{ section.settings.button_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- if section.settings.hint_text != blank -%}
+        <div class="psc-hint" data-psc-hint>
+          <span>{{ section.settings.hint_text | escape }}</span>
+          <span class="psc-hint-arrow" aria-hidden="true">
+            <svg width="10" height="14" viewBox="0 0 10 14" fill="none">
+              <path d="M5 1V12.5M5 12.5L1 8.5M5 12.5L9 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.getElementById('{{ sid }}');
+      if (!root) return;
+
+      const track = root.querySelector('[data-psc-track]');
+      const stage = root.querySelector('[data-psc-stage]');
+      const glow = root.querySelector('[data-psc-glow]');
+      const head = root.querySelector('[data-psc-head]');
+      const desc = root.querySelector('[data-psc-desc]');
+      const veil = root.querySelector('[data-psc-veil]');
+      const lead = root.querySelector('[data-psc-lead]');
+      const cta = root.querySelector('[data-psc-cta]');
+      const hint = root.querySelector('[data-psc-hint]');
+      const items = Array.from(root.querySelectorAll('[data-psc-item]'));
+
+      if (!track || !stage) return;
+
+      /* Sticky bhangey emon ancestor overflow gulo clip kore dao */
+      function fixStickyAncestors() {
+        let el = stage.parentElement;
+        while (el) {
+          const s = getComputedStyle(el);
+          if (/(hidden|auto|scroll)/.test(s.overflowX + s.overflowY + s.overflow)) {
+            el.style.setProperty('overflow-x', 'clip', 'important');
+            el.style.setProperty('overflow-y', 'visible', 'important');
+          }
+          el = el.parentElement;
+        }
+      }
+      fixStickyAncestors();
+
+      function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeOut(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      /*
+        Start e heading ke upore tule dey jate card er upor na pore.
+        headShift = negative px value (heading koto upore thakbe start e)
+      */
+      let headShift = 0;
+
+      function measureHeadShift() {
+        if (!head || !items.length) {
+          headShift = 0;
+          return;
+        }
+
+        const stageH = stage.offsetHeight;
+        const headH = head.offsetHeight;
+        const headTop = (stageH - headH) / 2;
+        const headingBottom = headTop + (desc ? desc.offsetTop : headH * 0.6);
+
+        let minCardTop = Infinity;
+        items.forEach(function (card) {
+          const sy = parseFloat(card.dataset.sy || '0');
+          const ss = parseFloat(card.dataset.ss || '0.7');
+          const cardH = card.offsetHeight;
+          const top = stageH / 2 + sy * stageH - (cardH * ss) / 2;
+          if (top < minCardTop) minCardTop = top;
+        });
+
+        const gap = 28;
+        let shift = Math.min(0, minCardTop - gap - headingBottom);
+
+        /* heading jeno stage er upor edge er baire na jay */
+        shift = Math.max(shift, 16 - headTop);
+
+        headShift = Math.min(0, shift);
+      }
+
+      function updateScatter() {
+        const rect = track.getBoundingClientRect();
+        const scrollable = Math.max(track.offsetHeight - window.innerHeight, 1);
+        const rawProgress = clamp(-rect.top / scrollable, 0, 1);
+
+        const spreadRaw = clamp(rawProgress / 0.5, 0, 1);
+        const spreadT = easeOut(spreadRaw);
+        const settleT = clamp((rawProgress - 0.45) / 0.55, 0, 1);
+
+        const vw = window.innerWidth;
+        const vh = stage.offsetHeight || window.innerHeight;
+
+        items.forEach((card) => {
+          const fx = parseFloat(card.dataset.fx || '0');
+          const fy = parseFloat(card.dataset.fy || '0');
+          const fr = parseFloat(card.dataset.fr || '0');
+          const fs = parseFloat(card.dataset.fs || '1');
+
+          const sx = parseFloat(card.dataset.sx || '0');
+          const sy = parseFloat(card.dataset.sy || '0');
+          const sr = parseFloat(card.dataset.sr || '0');
+          const ss = parseFloat(card.dataset.ss || '0.7');
+
+          const startX = sx * vw;
+          const startY = sy * vh;
+          const midX = fx * vw;
+          const midY = fy * vh;
+
+          const x = lerp(lerp(startX, midX, spreadT), midX * 1.15, settleT);
+          const y = lerp(startY, midY, spreadT);
+          const rot = lerp(lerp(sr, fr, spreadT), fr + settleT * 2, settleT);
+          const scale = lerp(lerp(ss, fs, spreadT), lerp(fs, 0.86, settleT), settleT);
+
+          card.style.transform =
+            'translate(-50%, -50%) translate(' +
+            x.toFixed(1) +
+            'px, ' +
+            y.toFixed(1) +
+            'px) rotate(' +
+            rot.toFixed(2) +
+            'deg) scale(' +
+            scale.toFixed(3) +
+            ')';
+        });
+
+        if (head) {
+          /* start e upore (headShift), scroll korle center e nambe */
+          const headY = headShift * (1 - spreadT);
+          head.style.transform = 'translateY(' + headY.toFixed(1) + 'px)';
+        }
+
+        if (veil) {
+          const veilOpacity = clamp((rawProgress - 0.1) * 1.4, 0, 0.85);
+          veil.style.opacity = veilOpacity.toFixed(2);
+          veil.style.transform = 'scale(' + lerp(0.96, 1.02, rawProgress).toFixed(3) + ')';
+        }
+
+        if (lead) {
+          const leadT = clamp((rawProgress - 0.12) / 0.35, 0, 1);
+          lead.style.opacity = leadT.toFixed(2);
+          lead.style.transform = 'translateY(' + lerp(14, 0, leadT).toFixed(1) + 'px)';
+        }
+
+        if (cta) {
+          const ctaT = clamp((rawProgress - 0.24) / 0.35, 0, 1);
+          cta.style.opacity = ctaT.toFixed(2);
+          cta.style.transform = 'translateY(' + lerp(14, 0, ctaT).toFixed(1) + 'px)';
+        }
+
+        if (glow) {
+          const glowScale = lerp(0.9, 1.25, rawProgress);
+          glow.style.opacity = lerp(0.25, 0.65, Math.sin(rawProgress * Math.PI)).toFixed(2);
+          glow.style.transform = 'translate(-50%, -50%) scale(' + glowScale.toFixed(3) + ')';
+        }
+
+        if (hint) {
+          const hintOpacity = clamp(1 - rawProgress * 3.5, 0, 1);
+          hint.style.opacity = hintOpacity.toFixed(2);
+        }
+      }
+
+      function refresh() {
+        measureHeadShift();
+        updateScatter();
+      }
+
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          updateScatter();
+          ticking = false;
+        });
+      }
+
+      let resizeTimer = null;
+      function onResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(refresh, 60);
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      window.addEventListener('load', refresh);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(refresh);
+      }
+
+      /* Theme editor e section reload hole abar measure */
+      document.addEventListener('shopify:section:load', function (e) {
+        if (root.contains(e.target) || e.target.contains(root)) refresh();
+      });
+
+      refresh();
+    })();
+  </script>
+</div>
+
+{% schema %}
+{
+  "name": "Scroll Scatter Parallax",
+  "tag": "section",
+  "class": "shopify-section-psc-cards",
+  "settings": [
+    {
+      "type": "range",
+      "id": "scroll_height",
+      "min": 180,
+      "max": 420,
+      "step": 20,
+      "unit": "vh",
+      "label": "Scroll track height (Desktop)",
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "scroll_height_mobile",
+      "min": 150,
+      "max": 360,
+      "step": 10,
+      "unit": "vh",
+      "label": "Scroll track height (Mobile)",
+      "default": 240
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "The Goddess Way"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_1",
+      "label": "Heading line 1",
+      "default": "You Know Your"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2_prefix",
+      "label": "Heading line 2 prefix",
+      "default": "Body "
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted word",
+      "default": "Best"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2_suffix",
+      "label": "Heading line 2 suffix",
+      "default": "."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_squiggle",
+      "label": "Show underline squiggle",
+      "default": true
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>There is so much that goes into what becomes part of your ritual. We search, experiment, and care about the details so you can simply enjoy the moment.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Our Story"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "hint_text",
+      "label": "Bottom scroll hint text",
+      "default": "Scroll to Explore"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "label": "Card corner radius",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Button corner radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "min": 13,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 28,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size (Desktop)",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 22,
+      "max": 44,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size (Mobile)",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "lead_size",
+      "min": 14,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 17
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#f8f5f0"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "veil_color",
+      "label": "Center text veil color",
+      "default": "#f8f5f0"
+    },
+    {
+      "type": "color",
+      "id": "glow_color",
+      "label": "Center glow color",
+      "default": "#e8c59b"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#5a544e"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#181818"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Body text color",
+      "default": "#3c3733"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Squiggle accent color",
+      "default": "#d4a16b"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "default": "#181818"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg",
+      "label": "Button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "scatter_card",
+      "name": "Parallax Card",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Card image"
+        },
+        {
+          "type": "text",
+          "id": "fx",
+          "label": "Final X factor (e.g. -0.40)"
+        },
+        {
+          "type": "text",
+          "id": "fy",
+          "label": "Final Y factor (e.g. -0.28)"
+        },
+        {
+          "type": "text",
+          "id": "fr",
+          "label": "Final rotation deg (e.g. -3)"
+        },
+        {
+          "type": "text",
+          "id": "fs",
+          "label": "Final scale (e.g. 0.95)"
+        },
+        {
+          "type": "text",
+          "id": "sx",
+          "label": "Start X factor (e.g. -0.22)"
+        },
+        {
+          "type": "text",
+          "id": "sy",
+          "label": "Start Y factor (e.g. 0.06)"
+        },
+        {
+          "type": "text",
+          "id": "sr",
+          "label": "Start rotation deg (e.g. -4)"
+        },
+        {
+          "type": "text",
+          "id": "ss",
+          "label": "Start scale (e.g. 0.58)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scroll Scatter Parallax",
+      "blocks": [
+        {
+          "type": "scatter_card",
+          "settings": {
+            "fx": "-0.40",
+            "fy": "-0.28",
+            "fr": "-3",
+            "fs": "0.95",
+            "sx": "-0.22",
+            "sy": "0.06",
+            "sr": "-4",
+            "ss": "0.58"
+          }
+        },
+        {
+          "type": "scatter_card",
+          "settings": {
+            "fx": "-0.40",
+            "fy": "0.30",
+            "fr": "3",
+            "fs": "0.95",
+            "sx": "-0.11",
+            "sy": "0.06",
+            "sr": "4",
+            "ss": "0.58"
+          }
+        },
+        {
+          "type": "scatter_card",
+          "settings": {
+            "fx": "0.00",
+            "fy": "-0.52",
+            "fr": "0",
+            "fs": "0.97",
+            "sx": "0.00",
+            "sy": "0.06",
+            "sr": "0",
+            "ss": "0.58"
+          }
+        },
+        {
+          "type": "scatter_card",
+          "settings": {
+            "fx": "0.40",
+            "fy": "-0.28",
+            "fr": "3",
+            "fs": "0.95",
+            "sx": "0.11",
+            "sy": "0.06",
+            "sr": "4",
+            "ss": "0.58"
+          }
+        },
+        {
+          "type": "scatter_card",
+          "settings": {
+            "fx": "0.40",
+            "fy": "0.30",
+            "fr": "-3",
+            "fs": "0.95",
+            "sx": "0.22",
+            "sy": "0.06",
+            "sr": "-4",
+            "ss": "0.58"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
